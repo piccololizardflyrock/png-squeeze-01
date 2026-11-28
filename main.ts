@@ -7,9 +7,9 @@
 //    fewest-distinct-pairs, and per-row brute force weighed by zlib),
 //  - then re-compressing the best screened candidates at zlib level 9
 //    with the default and filtered strategies and keeping the smallest,
-//  - and finally trying a custom deflate encoder (greedy LZ77 with deep
-//    hash chains + optimal Huffman, 256KB dynamic/fixed blocks) on the
-//    winner's filtered data, keeping whichever stream is smaller.
+//  - and finally trying a custom deflate encoder (cost-aware lazy LZ77
+//    with deep hash chains + optimal Huffman, 256KB dynamic/fixed blocks)
+//    on the winner's filtered data, keeping whichever stream is smaller.
 //
 // Deterministic by construction: no clock, no random, no environment
 // variation; the search is a fixed amount of work per image. One image
@@ -458,7 +458,7 @@ function pngOfForm(width, height, form, idat) {
 }
 
 // ---------- custom deflate encoder ----------
-// Greedy LZ77 (hash chains, depth 16384) + optimal Huffman lengths +
+// Cost-aware lazy LZ77 (hash chains, depth 16384) + optimal Huffman lengths +
 // 256KB dynamic/fixed blocks. Beats zlib level 9 on most of these images
 // (measured on the practice set); the entry keeps whichever stream is
 // smaller per image, so it can only help. Deterministic: fixed params,
@@ -685,7 +685,7 @@ function deflateCustom(data, opts = {}) {
   const maxChain = 16384;
   const niceLen = 258;
   const blockBytes = 262144;
-  const lazyMode = 'greedy';
+  const lazyMode = 'plain';
   // pass 1: greedy lazy -> frequencies -> Huffman lengths
   const t1 = tokenize(data, 32, 32, null, null);
   const litFreq1 = new Uint32Array(286);
